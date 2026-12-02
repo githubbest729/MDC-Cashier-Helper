@@ -6,7 +6,7 @@ import PromoReminders from '../components/PromoReminders'
 
 const PAYMENT_TYPES = ['Cash', 'Card', 'Gift Certificate', 'Charge']
 
-// 👈 Added money sanitizer
+// Added money sanitizer
 const sanitizeMoney = (val) => {
   return val.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
 }
@@ -25,7 +25,7 @@ export default function Shift() {
   })
   const [type, setType] = useState('Cash')
   const [amount, setAmount] = useState('')
-  const [showResetConfirm, setShowResetConfirm] = useState(false) // 👈 Added custom confirm state
+  const [showResetConfirm, setShowResetConfirm] = useState(false) 
   const reportRef = useRef(null)
 
   const patch = (p) => setShift({ ...shift, ...p })
@@ -55,15 +55,18 @@ export default function Shift() {
 
   // ---- Export ----
   const exportImage = async () => {
-    const html2canvas = (await import('html2canvas')).default
+    // 👈 CHANGED TO html2canvas-pro
+    const html2canvas = (await import('html2canvas-pro')).default
     const canvas = await html2canvas(reportRef.current, { scale: 2, backgroundColor: '#ffffff' })
     const a = document.createElement('a')
     a.href = canvas.toDataURL('image/png')
     a.download = `cost-report-${date}.png`
     a.click()
   }
+  
   const exportPdf = async () => {
-    const html2canvas = (await import('html2canvas')).default
+    // 👈 CHANGED TO html2canvas-pro
+    const html2canvas = (await import('html2canvas-pro')).default
     const { jsPDF } = await import('jspdf')
     const canvas = await html2canvas(reportRef.current, { scale: 2, backgroundColor: '#ffffff' })
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
@@ -135,10 +138,10 @@ export default function Shift() {
               inputMode="decimal"
               placeholder="Amount"
               value={amount}
-              onChange={(e) => setAmount(sanitizeMoney(e.target.value))} // 👈 Sanitized input
+              onChange={(e) => setAmount(sanitizeMoney(e.target.value))} 
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
-                  e.preventDefault(); // 👈 Prevent accidental form submission
+                  e.preventDefault(); 
                   addSale();
                 }
               }}
@@ -260,7 +263,6 @@ function CashCount({ title, counts, onChange }) {
                 inputMode="numeric"
                 placeholder="0"
                 value={counts[d] ?? ''}
-                // This sanitization is already perfect
                 onChange={(e) => onChange({ ...counts, [d]: e.target.value.replace(/\D/g, '') })}
               />
             </label>
