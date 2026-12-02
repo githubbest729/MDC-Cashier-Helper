@@ -20,8 +20,8 @@ export default function Flashcards({ pool, progress, direction, onAnswer, onExit
           <div className="text-4xl">🎉</div>
           <h3 className="font-bold">All caught up!</h3>
           <p className="text-sm opacity-70">No cards are due for review right now.</p>
-          <button className="btn btn-primary" onClick={() => setCram(true)}>Practice anyway</button>
-          <button className="btn btn-ghost btn-sm" onClick={onExit}>Back</button>
+          <button type="button" className="btn btn-primary" onClick={() => setCram(true)}>Practice anyway</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}>Back</button>
         </div>
       </div>
     )
@@ -34,7 +34,7 @@ export default function Flashcards({ pool, progress, direction, onAnswer, onExit
           <div className="text-4xl">✅</div>
           <h3 className="font-bold text-lg">Session complete</h3>
           <p>Got it: <b className="text-success">{stats.right}</b> · Again: <b className="text-error">{stats.again}</b></p>
-          <button className="btn btn-primary mt-2" onClick={onExit}>Done</button>
+          <button type="button" className="btn btn-primary mt-2" onClick={onExit}>Done</button>
         </div>
       </div>
     )
@@ -52,18 +52,19 @@ export default function Flashcards({ pool, progress, direction, onAnswer, onExit
     onAnswer(m, correct)
     setStats((s) => (correct ? { ...s, right: s.right + 1 } : { ...s, again: s.again + 1 }))
     setFlipped(false)
-    setI(i + 1)
+    setI((prev) => prev + 1) // 👈 Changed to functional update
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm">
-        <button className="btn btn-ghost btn-xs" onClick={onExit}>← Exit</button>
+        <button type="button" className="btn btn-ghost btn-xs" onClick={onExit}>← Exit</button>
         <span className="opacity-70">Card {i + 1} / {queue.length}</span>
       </div>
       <progress className="progress progress-primary w-full" value={i} max={queue.length} />
 
       <button
+        type="button"
         onClick={() => setFlipped(!flipped)}
         className="w-full card bg-base-100 shadow-md min-h-64 active:scale-[0.99] transition"
         aria-label="Flip card"
@@ -86,10 +87,10 @@ export default function Flashcards({ pool, progress, direction, onAnswer, onExit
       </button>
 
       <div className="grid grid-cols-2 gap-3">
-        <button className="btn btn-error btn-outline h-14" disabled={!flipped} onClick={() => rate(false)}>
+        <button type="button" className="btn btn-error btn-outline h-14" disabled={!flipped} onClick={() => rate(false)}>
           Again
         </button>
-        <button className="btn btn-primary h-14" disabled={!flipped} onClick={() => rate(true)}>
+        <button type="button" className="btn btn-primary h-14" disabled={!flipped} onClick={() => rate(true)}>
           Got it
         </button>
       </div>

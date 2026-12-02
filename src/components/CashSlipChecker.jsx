@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { peso, round2, toNum } from '../lib/money'
 
 const METHODS = ['Cash', 'Card', 'Gift Certificate', 'Charge']
+// Moved outside the component so it's only created once
+const EMPTY_STATE = { total: '', items: '', method: '' }
 
 /**
  * Cash Slip Checker: enter what the cash slip says and what the POS / receipt shows,
  * then compare Total Amount, Number of Items and Payment Method.
  */
 export default function CashSlipChecker() {
-  const empty = { total: '', items: '', method: '' }
-  const [slip, setSlip] = useState(empty)
-  const [pos, setPos] = useState(empty)
+  const [slip, setSlip] = useState(EMPTY_STATE)
+  const [pos, setPos] = useState(EMPTY_STATE)
 
   const filled = (x) => x.total !== '' && x.items !== '' && x.method !== ''
   const ready = filled(slip) && filled(pos)
@@ -44,7 +45,7 @@ export default function CashSlipChecker() {
       <div className="card-body p-4 gap-4">
         <div className="flex items-center justify-between">
           <h2 className="card-title text-base">Cash Slip Checker</h2>
-          <button className="btn btn-ghost btn-xs" onClick={() => { setSlip(empty); setPos(empty) }}>Clear</button>
+          <button className="btn btn-ghost btn-xs" onClick={() => { setSlip(EMPTY_STATE); setPos(EMPTY_STATE) }}>Clear</button>
         </div>
 
         <Form title="1. Cash slip" value={slip} onChange={setSlip} />
@@ -78,6 +79,12 @@ export default function CashSlipChecker() {
 
 function Form({ title, value, onChange }) {
   const set = (patch) => onChange({ ...value, ...patch })
+  
+  // Helper to allow only numbers and one decimal point
+  const sanitizeMoney = (val) => {
+    return val.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
+  }
+
   return (
     <fieldset className="space-y-2">
       <legend className="font-semibold text-sm mb-1">{title}</legend>
@@ -88,7 +95,7 @@ function Form({ title, value, onChange }) {
           placeholder="Total ₱"
           aria-label={`${title} total amount`}
           value={value.total}
-          onChange={(e) => set({ total: e.target.value })}
+          onChange={(e) => set({ total: sanitizeMoney(e.target.value) })} // 👈 Added sanitization
         />
         <input
           className="input input-bordered"

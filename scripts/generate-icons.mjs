@@ -11,8 +11,16 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = (p) => join(root, 'public', p)
 
 const logo = readFileSync(pub('icons/logo.svg'), 'utf8')
-const defs = logo.match(/<defs>[\s\S]*?<\/defs>/)[0]
-const glyph = logo.match(/<g id="glyph">[\s\S]*<\/g>(?=\s*<\/svg>)/)[0]
+
+// 👇 Added safety checks so the build doesn't silently crash
+const defsMatch = logo.match(/<defs>[\s\S]*?<\/defs>/)
+const glyphMatch = logo.match(/<g id="glyph">[\s\S]*<\/g>(?=\s*<\/svg>)/)
+
+if (!defsMatch || !glyphMatch) {
+  throw new Error("Could not parse logo.svg. Make sure it contains <defs> and <g id='glyph'>.")
+}
+const defs = defsMatch[0]
+const glyph = glyphMatch[0]
 
 const GREEN = '#00843d'
 const RED = '#d71920'
@@ -58,7 +66,10 @@ writeFileSync(pub('favicon.ico'), Buffer.concat([header, ...entries, ...pngs]))
 
 // ---- Open Graph / social preview (1200x630) ----
 const FONT = "DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif"
+
+// 👇 Moved ${defs} to the root of the SVG for safer rendering
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  ${defs}
   <defs>
     <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8f5ed"/>
@@ -75,7 +86,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <circle cx="1090" cy="120" r="210" fill="${GREEN}" opacity="0.07"/>
   <circle cx="1130" cy="540" r="150" fill="${RED}" opacity="0.06"/>
   <!-- logo tile -->
-  <g transform="translate(90 150) scale(0.66)">${defs}
+  <g transform="translate(90 150) scale(0.66)">
     <rect width="512" height="512" rx="112" fill="url(#mdcGreen)"/>${glyph}</g>
   <text x="470" y="238" font-family="${FONT}" font-size="30" font-weight="700" fill="${RED}" letter-spacing="4">FOR PHARMACY CASHIERS</text>
   <text x="466" y="318" font-family="${FONT}" font-size="78" font-weight="800" fill="#0b3d20">MDC Cashier</text>
@@ -84,6 +95,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <text x="470" y="512" font-family="${FONT}" font-size="30" fill="#374151">and shift reports. Works offline.</text>
   <text x="90" y="576" font-family="${FONT}" font-size="22" fill="#6b7280">githubbest729.github.io/MDC-Cashier-Helper</text>
 </svg>`
+
 writeFileSync(pub('og-image.png'), await sharp(Buffer.from(og), { density: 144 }).resize(1200, 630).png().toBuffer())
 
 console.log('Generated favicon.ico, icon-192, icon-512, icon-maskable-512, apple-touch-icon, og-image')

@@ -49,9 +49,18 @@ export default function PromoReminders() {
           />
         </label>
         <div className="flex gap-2">
-          <button className="btn btn-primary flex-1" onClick={save}>{editing ? 'Update promo' : 'Add promo'}</button>
+          {/* ADDED type="button" */}
+          <button type="button" className="btn btn-primary flex-1" onClick={save}>
+            {editing ? 'Update promo' : 'Add promo'}
+          </button>
           {editing && (
-            <button className="btn btn-ghost" onClick={() => { setForm(blank); setEditing(null) }}>Cancel</button>
+            <button 
+              type="button" 
+              className="btn btn-ghost" 
+              onClick={() => { setForm(blank); setEditing(null) }}
+            >
+              Cancel
+            </button>
           )}
         </div>
 
@@ -73,8 +82,15 @@ export default function PromoReminders() {
                   </div>
                   {p.details && <p className="text-sm opacity-80 whitespace-pre-wrap mt-1">{p.details}</p>}
                   <div className="flex gap-1 mt-2">
-                    <button className="btn btn-ghost btn-xs" onClick={() => edit(p)}>Edit</button>
-                    <button className="btn btn-ghost btn-xs text-error" onClick={() => setPromos(promos.filter((x) => x.id !== p.id))}>Delete</button>
+                    {/* ADDED type="button" */}
+                    <button type="button" className="btn btn-ghost btn-xs" onClick={() => edit(p)}>Edit</button>
+                    <button 
+                      type="button" 
+                      className="btn btn-ghost btn-xs text-error" 
+                      onClick={() => setPromos(promos.filter((x) => x.id !== p.id))}
+                    >
+                      Delete
+                    </button>
                   </div>
                 </li>
               )

@@ -18,12 +18,14 @@ export default function BottomNav({ tab, onChange }) {
               <button
                 onClick={() => onChange(t.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full h-16 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
+                // 👇 ADDED 'relative' HERE
+                className={`relative w-full h-16 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
                   active ? 'text-primary' : 'text-base-content/60'
                 }`}
               >
                 <span className={`text-xl leading-none ${active ? '' : 'grayscale opacity-70'}`}>{t.icon}</span>
                 {t.label}
+                {/* The indicator will now perfectly center itself above the active button */}
                 {active && <span className="absolute top-0 h-0.5 w-10 bg-primary rounded-b" />}
               </button>
             </li>

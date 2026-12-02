@@ -16,6 +16,7 @@ export default function Trainer() {
   const [stats, setStats] = useLocalStorage('trainerStats', {})
   const [prefs, setPrefs] = useLocalStorage('trainerPrefs', { category: 'All', mercuryOnly: false, direction: 'b2g' })
   const [view, setView] = useState('menu') // menu | flash | quizmc | quiztype | progress
+  const [confirmReset, setConfirmReset] = useState(false) // 👈 New state for reset
 
   const pool = useMemo(
     () =>
@@ -25,7 +26,6 @@ export default function Trainer() {
     [prefs],
   )
 
-  // Called by flashcards and quizzes after every answer
   const onAnswer = (med, correct) => {
     setProgress((p) => review(p, med.id, correct))
     setStats((s) => {
@@ -36,25 +36,49 @@ export default function Trainer() {
   const exit = () => setView('menu')
   const setPref = (patch) => setPrefs({ ...prefs, ...patch })
 
-  if (view === 'flash') return <Flashcards pool={pool} progress={progress} direction={prefs.direction} onAnswer={onAnswer} onExit={exit} />
+  if (view === 'flash') 
+    return <Flashcards pool={pool} progress={progress} direction={prefs.direction || 'b2g'} onAnswer={onAnswer} onExit={exit} />
+  
   if (view === 'quizmc' || view === 'quiztype')
-    return <Quiz pool={pool} progress={progress} direction={prefs.direction} mode={view === 'quizmc' ? 'mc' : 'type'} onAnswer={onAnswer} onExit={exit} />
-  if (view === 'progress')
+    return <Quiz pool={pool} progress={progress} direction={prefs.direction || 'b2g'} mode={view === 'quizmc' ? 'mc' : 'type'} onAnswer={onAnswer} onExit={exit} />
+  
+  if (view === 'progress') {
     return (
       <div className="space-y-3">
-        <button className="btn btn-ghost btn-xs" onClick={exit}>← Back</button>
-        <TrainerProgress
-          progress={progress}
-          stats={stats}
-          onReset={() => {
-            if (window.confirm('Reset all trainer progress?')) {
-              setProgress({})
-              setStats({})
-            }
-          }}
-        />
+        <button type="button" className="btn btn-ghost btn-xs" onClick={exit}>← Back</button>
+        
+        {/* Custom Reset Confirmation instead of window.confirm */}
+        {confirmReset ? (
+          <div className="alert alert-error shadow-sm">
+            <div>
+              <h3 className="font-bold">Are you sure?</h3>
+              <div className="text-xs">This will erase all your flashcard and quiz progress.</div>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" className="btn btn-sm" onClick={() => setConfirmReset(false)}>Cancel</button>
+              <button 
+                type="button" 
+                className="btn btn-sm btn-error" 
+                onClick={() => {
+                  setProgress({})
+                  setStats({})
+                  setConfirmReset(false)
+                }}
+              >
+                Yes, Reset
+              </button>
+            </div>
+          </div>
+        ) : (
+          <TrainerProgress
+            progress={progress}
+            stats={stats}
+            onReset={() => setConfirmReset(true)}
+          />
+        )}
       </div>
     )
+  }
 
   const due = dueCount(pool, progress)
   const empty = pool.length === 0
@@ -68,6 +92,7 @@ export default function Trainer() {
           <div className="flex flex-wrap gap-2">
             {['All', ...CATEGORIES].map((c) => (
               <button
+                type="button"
                 key={c}
                 onClick={() => setPref({ category: c })}
                 className={`btn btn-xs ${prefs.category === c ? 'btn-primary' : 'btn-outline'}`}
@@ -94,6 +119,7 @@ export default function Trainer() {
                 ['mixed', 'Mixed'],
               ].map(([id, label]) => (
                 <button
+                  type="button"
                   key={id}
                   onClick={() => setPref({ direction: id })}
                   className={`btn btn-sm join-item flex-1 ${prefs.direction === id ? 'btn-primary' : 'btn-outline'}`}
@@ -123,6 +149,7 @@ export default function Trainer() {
 function ModeButton({ icon, title, sub, onClick, disabled }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       className="card bg-base-100 shadow-sm text-left active:scale-[0.99] transition disabled:opacity-50"

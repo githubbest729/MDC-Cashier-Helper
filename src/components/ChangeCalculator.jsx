@@ -57,7 +57,8 @@ export default function ChangeCalculator() {
               ₱{q.toLocaleString()}
             </button>
           ))}
-          <button className="btn btn-sm btn-outline" onClick={() => t > 0 && setReceived(String(t))}>
+          {/* Changed to .toFixed(2) so it formats nicely like 100.00 instead of 100 */}
+          <button className="btn btn-sm btn-outline" onClick={() => t > 0 && setReceived(t.toFixed(2))}>
             Exact
           </button>
         </div>
@@ -69,7 +70,8 @@ export default function ChangeCalculator() {
           }`}
           aria-live="polite"
         >
-          <div className="text-xs uppercase tracking-wide opacity-70">{short ? 'Still short' : 'Change'}</div>
+          {/* Changed 'Still short' to 'Short by' to prevent cashier confusion */}
+          <div className="text-xs uppercase tracking-wide opacity-70">{short ? 'Short by' : 'Change'}</div>
           <div className="text-4xl font-extrabold">{ready ? peso(Math.abs(change)) : '₱0.00'}</div>
         </div>
 

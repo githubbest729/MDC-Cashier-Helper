@@ -75,7 +75,12 @@ export function summarize(results, reportCheck) {
     ...Object.values(reportCheck).map((v) => (v ? 1 : 0)),
   ]
   const accuracy = Math.round((checks.reduce((a, b) => a + b, 0) / checks.length) * 100)
-  const avgSeconds = Math.round(results.reduce((s, r) => s + r.seconds, 0) / results.length)
+  
+  // 👇 Added a safety check to prevent NaN if the session ends early
+  const avgSeconds = results.length > 0 
+    ? Math.round(results.reduce((s, r) => s + r.seconds, 0) / results.length) 
+    : 0
+
   return { score, accuracy, avgSeconds, reportScore }
 }
 

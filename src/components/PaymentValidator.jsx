@@ -1,5 +1,5 @@
 import { useLocalStorage, todayKey } from '../lib/storage'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import CounterfeitTips from './CounterfeitTips'
 
 const CHECKS = [
@@ -27,9 +27,19 @@ const REMINDERS = [
 export default function PaymentValidator() {
   const [checked, setChecked] = useState({})
   const [daily, setDaily] = useLocalStorage('validatorDaily', { date: todayKey(), count: 0 })
+  
+  // Ensure the count is accurate for today
   const today = daily.date === todayKey() ? daily.count : 0
   const done = CHECKS.filter((c) => checked[c.id]).length
   const complete = done === CHECKS.length
+
+  // Optional: Auto-reset the checkboxes if the date changes while the app is open
+  useEffect(() => {
+    if (daily.date !== todayKey()) {
+      setChecked({})
+      setDaily({ date: todayKey(), count: 0 })
+    }
+  }, [daily.date, setDaily])
 
   const finish = () => {
     setDaily({ date: todayKey(), count: today + 1 })
@@ -63,12 +73,15 @@ export default function PaymentValidator() {
             ))}
           </ul>
           <progress className="progress progress-primary w-full" value={done} max={CHECKS.length} />
+          
           <div className={`alert text-sm ${complete ? 'alert-success' : 'alert-warning'}`}>
             {complete ? 'All checks done. Transaction is good to complete.' : `${CHECKS.length - done} check(s) remaining before you finish.`}
           </div>
+          
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-ghost" onClick={() => setChecked({})}>Reset</button>
-            <button className="btn btn-primary" disabled={!complete} onClick={finish}>Done · next customer</button>
+            {/* ADDED type="button" */}
+            <button type="button" className="btn btn-ghost" onClick={() => setChecked({})}>Reset</button>
+            <button type="button" className="btn btn-primary" disabled={!complete} onClick={finish}>Done · next customer</button>
           </div>
         </div>
       </div>

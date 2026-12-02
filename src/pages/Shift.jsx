@@ -6,6 +6,11 @@ import PromoReminders from '../components/PromoReminders'
 
 const PAYMENT_TYPES = ['Cash', 'Card', 'Gift Certificate', 'Charge']
 
+// 👈 Added money sanitizer
+const sanitizeMoney = (val) => {
+  return val.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
+}
+
 /**
  * Shift tab. Phase 1: Sales Log + Daily Cost Report (PNG/PDF export).
  * All data is saved per-day in localStorage under "shift:<YYYY-MM-DD>".
@@ -20,6 +25,7 @@ export default function Shift() {
   })
   const [type, setType] = useState('Cash')
   const [amount, setAmount] = useState('')
+  const [showResetConfirm, setShowResetConfirm] = useState(false) // 👈 Added custom confirm state
   const reportRef = useRef(null)
 
   const patch = (p) => setShift({ ...shift, ...p })
@@ -68,11 +74,26 @@ export default function Shift() {
   }
 
   const resetDay = () => {
-    if (window.confirm("Clear today's shift data?")) setShift({ cashier: '', opening: {}, closing: {}, sales: [] })
+    setShift({ cashier: '', opening: {}, closing: {}, sales: [] })
+    setShowResetConfirm(false)
   }
 
   return (
     <div className="space-y-3">
+      {/* Custom Reset Confirmation */}
+      {showResetConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-base-100 p-4 rounded-xl shadow-xl max-w-sm w-full">
+            <h3 className="font-bold text-lg mb-2">Clear today's data?</h3>
+            <p className="text-sm opacity-70 mb-4">This will permanently delete all sales and cash counts for today.</p>
+            <div className="flex gap-2 justify-end">
+              <button type="button" className="btn btn-ghost" onClick={() => setShowResetConfirm(false)}>Cancel</button>
+              <button type="button" className="btn btn-error" onClick={resetDay}>Clear Data</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Cashier name */}
       <div className="card bg-base-100 shadow-sm">
         <div className="card-body p-4">
@@ -99,6 +120,7 @@ export default function Shift() {
           <div className="grid grid-cols-2 gap-2">
             {PAYMENT_TYPES.map((t) => (
               <button
+                type="button"
                 key={t}
                 className={`btn btn-sm ${type === t ? 'btn-primary' : 'btn-outline'}`}
                 onClick={() => setType(t)}
@@ -113,10 +135,15 @@ export default function Shift() {
               inputMode="decimal"
               placeholder="Amount"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addSale()}
+              onChange={(e) => setAmount(sanitizeMoney(e.target.value))} // 👈 Sanitized input
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault(); // 👈 Prevent accidental form submission
+                  addSale();
+                }
+              }}
             />
-            <button className="btn btn-primary join-item h-14" onClick={addSale}>Add</button>
+            <button type="button" className="btn btn-primary join-item h-14" onClick={addSale}>Add</button>
           </div>
           {shift.sales.length > 0 && (
             <ul className="divide-y divide-base-300 max-h-60 overflow-auto rounded-lg border border-base-300">
@@ -128,7 +155,7 @@ export default function Shift() {
                       {s.type} · {new Date(s.time).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
-                  <button className="btn btn-ghost btn-xs text-error" onClick={() => removeSale(s.id)}>Delete</button>
+                  <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => removeSale(s.id)}>Delete</button>
                 </li>
               ))}
             </ul>
@@ -191,10 +218,10 @@ export default function Shift() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-primary" onClick={exportImage}>Save as Image</button>
-            <button className="btn btn-secondary" onClick={exportPdf}>Save as PDF</button>
+            <button type="button" className="btn btn-primary" onClick={exportImage}>Save as Image</button>
+            <button type="button" className="btn btn-secondary" onClick={exportPdf}>Save as PDF</button>
           </div>
-          <button className="btn btn-ghost btn-sm text-error" onClick={resetDay}>Reset today's data</button>
+          <button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => setShowResetConfirm(true)}>Reset today's data</button>
         </div>
       </div>
 
@@ -233,6 +260,7 @@ function CashCount({ title, counts, onChange }) {
                 inputMode="numeric"
                 placeholder="0"
                 value={counts[d] ?? ''}
+                // This sanitization is already perfect
                 onChange={(e) => onChange({ ...counts, [d]: e.target.value.replace(/\D/g, '') })}
               />
             </label>

@@ -49,7 +49,12 @@ export default function Home({ go, online, installer }) {
     <div className="space-y-3">
       <div className="grid grid-cols-4 gap-2">
         {quick.map((q) => (
-          <button key={q.label} onClick={() => go(q.tab, q.sub)} className="btn btn-outline h-20 flex-col gap-1 px-1 normal-case">
+          <button 
+            type="button" 
+            key={q.label} 
+            onClick={() => go(q.tab, q.sub)} 
+            className="btn btn-outline h-20 flex-col gap-1 px-1 normal-case"
+          >
             <span className="text-2xl">{q.icon}</span>
             <span className="text-[11px] leading-tight">{q.label}</span>
           </button>
@@ -65,7 +70,7 @@ export default function Home({ go, online, installer }) {
                 <div className="text-3xl font-extrabold text-primary">{peso(salesTotal)}</div>
                 <div className="text-xs opacity-60">{shift.sales.length} transactions logged</div>
               </div>
-              <button className="btn btn-sm btn-primary" onClick={() => go('shift')}>Open</button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => go('shift')}>Open</button>
             </div>
           ) : (
             <p className="text-sm opacity-60">No sales logged yet. Start in the Shift tab.</p>
@@ -74,14 +79,14 @@ export default function Home({ go, online, installer }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => go('medicine', 'trainer')} className="card bg-base-100 shadow-sm text-left">
+        <button type="button" onClick={() => go('medicine', 'trainer')} className="card bg-base-100 shadow-sm text-left">
           <div className="card-body p-4 gap-1">
             <div className="text-xs opacity-60">Medicine mastery</div>
             <div className="text-3xl font-extrabold text-primary">{mastery}%</div>
             <div className="text-xs opacity-60">{due} cards due</div>
           </div>
         </button>
-        <button onClick={() => go('practice')} className="card bg-base-100 shadow-sm text-left">
+        <button type="button" onClick={() => go('practice')} className="card bg-base-100 shadow-sm text-left">
           <div className="card-body p-4 gap-1">
             <div className="text-xs opacity-60">Practice best score</div>
             <div className="text-3xl font-extrabold text-accent">{practice.length ? bestPractice : '—'}</div>
@@ -99,16 +104,23 @@ export default function Home({ go, online, installer }) {
               placeholder="Add a note…"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && save()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault(); // 👈 Prevents accidental form submission
+                  save();
+                }
+              }}
             />
-            <button className="btn btn-primary join-item" onClick={save}>{editing ? 'Update' : 'Add'}</button>
+            <button type="button" className="btn btn-primary join-item" onClick={save}>
+              {editing ? 'Update' : 'Add'}
+            </button>
           </div>
           <ul className="space-y-1">
             {notes.map((n) => (
               <li key={n.id} className="flex items-start gap-2 bg-base-200 rounded-lg px-3 py-2">
                 <span className="flex-1 text-sm break-words">{n.text}</span>
-                <button className="btn btn-ghost btn-xs" onClick={() => { setText(n.text); setEditing(n.id) }}>Edit</button>
-                <button className="btn btn-ghost btn-xs text-error" onClick={() => setNotes(notes.filter((x) => x.id !== n.id))}>Delete</button>
+                <button type="button" className="btn btn-ghost btn-xs" onClick={() => { setText(n.text); setEditing(n.id) }}>Edit</button>
+                <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => setNotes(notes.filter((x) => x.id !== n.id))}>Delete</button>
               </li>
             ))}
           </ul>
@@ -146,7 +158,7 @@ export default function Home({ go, online, installer }) {
           {installer.installed ? (
             <span className="badge badge-success">Installed</span>
           ) : installer.canInstall ? (
-            <button className="btn btn-primary btn-sm" onClick={installer.install}>Install App</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={installer.install}>Install App</button>
           ) : (
             <span className="text-xs opacity-60 text-right max-w-[9rem]">Use your browser menu → “Add to Home Screen”</span>
           )}

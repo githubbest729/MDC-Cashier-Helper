@@ -14,6 +14,11 @@ import {
   truthFromCustomers,
 } from '../lib/practice'
 
+// Helper to allow only numbers and one decimal point
+const sanitizeMoney = (val) => {
+  return val.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
+}
+
 /**
  * Practice tab: POS simulator.
  * Session = 3 customers (scan items → take payment → give change) + a short cost report.
@@ -23,6 +28,7 @@ export default function Practice() {
   const [history, setHistory] = useLocalStorage('practiceHistory', [])
   const [session, setSession] = useState(null) // null = menu
   const [summary, setSummary] = useState(null)
+  const [confirmDialog, setConfirmDialog] = useState(null) // 👈 Added for custom confirms
 
   const start = () => {
     setSummary(null)
@@ -61,7 +67,7 @@ export default function Practice() {
           const last = session.idx + 1 >= session.customers.length
           setSession({ ...session, results, idx: last ? session.idx : session.idx + 1, phase: last ? 'report' : 'customer' })
         }}
-        onQuit={() => setSession(null)}
+        onQuit={() => setConfirmDialog('quit')} // 👈 Trigger custom dialog
       />
     )
   }
@@ -73,6 +79,32 @@ export default function Practice() {
     <div className="space-y-3">
       {summary && <SummaryCard s={summary} />}
 
+      {/* Custom Confirm Dialog */}
+      {confirmDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-base-100 p-4 rounded-xl shadow-xl max-w-sm w-full">
+            <h3 className="font-bold text-lg mb-2">Are you sure?</h3>
+            <p className="text-sm opacity-70 mb-4">
+              {confirmDialog === 'quit' ? 'Quitting will end this session and you will lose your progress.' : 'This will delete all your practice history.'}
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDialog(null)}>Cancel</button>
+              <button 
+                type="button" 
+                className="btn btn-error" 
+                onClick={() => {
+                  if (confirmDialog === 'quit') setSession(null)
+                  else setHistory([])
+                  setConfirmDialog(null)
+                }}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="card bg-base-100 shadow-sm">
         <div className="card-body p-4 gap-3">
           <h2 className="card-title text-base">POS Simulator</h2>
@@ -80,7 +112,7 @@ export default function Practice() {
             Serve {CUSTOMERS_PER_SESSION} customers: scan each item, take the payment, give the right change.
             Then prepare a short cost report. You are scored on accuracy and speed.
           </p>
-          <button className="btn btn-primary h-14 text-lg" onClick={start}>Start practice</button>
+          <button type="button" className="btn btn-primary h-14 text-lg" onClick={start}>Start practice</button>
           {history.length > 0 && (
             <div className="grid grid-cols-3 gap-2 text-center">
               <Stat label="Sessions" value={history.length} />
@@ -97,8 +129,9 @@ export default function Practice() {
             <h2 className="card-title text-base">History</h2>
             {history.length > 0 && (
               <button
+                type="button"
                 className="btn btn-ghost btn-xs text-error"
-                onClick={() => window.confirm('Clear practice history?') && setHistory([])}
+                onClick={() => setConfirmDialog('clear')} // 👈 Trigger custom dialog
               >
                 Clear
               </button>
@@ -229,7 +262,7 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <button className="btn btn-ghost btn-xs" onClick={() => window.confirm('Quit this session?') && onQuit()}>← Quit</button>
+        <button type="button" className="btn btn-ghost btn-xs" onClick={onQuit}>← Quit</button>
         <div className="text-sm font-semibold">Customer {n} / {CUSTOMERS_PER_SESSION}</div>
         <div className="badge badge-lg badge-outline font-mono">⏱ {step === 'review' ? result.seconds : elapsed}s</div>
       </div>
@@ -264,7 +297,7 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
             />
             <div className="grid grid-cols-2 gap-2">
               {list.map((m) => (
-                <button key={m.id} onClick={() => scan(m)} className="btn btn-outline h-auto min-h-14 py-2 flex-col gap-0 normal-case">
+                <button type="button" key={m.id} onClick={() => scan(m)} className="btn btn-outline h-auto min-h-14 py-2 flex-col gap-0 normal-case">
                   <span className="font-semibold text-sm leading-tight">{m.brand}</span>
                   <span className="text-[11px] opacity-60 leading-tight">{m.generic}</span>
                 </button>
@@ -277,7 +310,7 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
               <span className="text-sm">Total so far</span>
               <span className="text-xl font-extrabold">{peso(runningTotal)}</span>
             </div>
-            <button className="btn btn-primary h-12" disabled={!allScanned} onClick={() => setStep('pay')}>
+            <button type="button" className="btn btn-primary h-12" disabled={!allScanned} onClick={() => setStep('pay')}>
               {allScanned ? 'Take payment' : 'Scan all items first'}
             </button>
           </div>
@@ -305,11 +338,16 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
                 placeholder="0.00"
                 autoFocus
                 value={changeText}
-                onChange={(e) => setChangeText(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && changeText !== '' && submitChange()}
+                onChange={(e) => setChangeText(sanitizeMoney(e.target.value))} // 👈 Sanitized input
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && changeText !== '') {
+                    e.preventDefault(); // 👈 Prevent default
+                    submitChange();
+                  }
+                }}
               />
             </label>
-            <button className="btn btn-primary h-12" disabled={changeText === ''} onClick={submitChange}>Give change</button>
+            <button type="button" className="btn btn-primary h-12" disabled={changeText === ''} onClick={submitChange}>Give change</button>
           </div>
         </div>
       )}
@@ -333,6 +371,7 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
             </div>
             <div className="text-3xl font-extrabold text-primary text-center">{result.score} pts</div>
             <button
+              type="button"
               className="btn btn-primary h-12"
               onClick={() => onDone({ ...result, tender: customer.tender })}
             >
@@ -349,6 +388,7 @@ function CustomerStep({ n, customer, onDone, onQuit }) {
 function ReportStep({ customers, onSubmit }) {
   const [f, setF] = useState({ sales: '', cash: '', change: '' })
   const ready = f.sales !== '' && f.cash !== '' && f.change !== ''
+  
   const field = (key, label) => (
     <label className="form-control">
       <span className="label-text mb-1">{label}</span>
@@ -357,10 +397,11 @@ function ReportStep({ customers, onSubmit }) {
         inputMode="decimal"
         placeholder="0.00"
         value={f[key]}
-        onChange={(e) => setF({ ...f, [key]: e.target.value })}
+        onChange={(e) => setF({ ...f, [key]: sanitizeMoney(e.target.value) })} // 👈 Sanitized input
       />
     </label>
   )
+  
   return (
     <div className="space-y-3">
       <div className="card bg-base-100 shadow-sm">
@@ -388,6 +429,7 @@ function ReportStep({ customers, onSubmit }) {
           {field('cash', 'Total cash received (₱)')}
           {field('change', 'Total change given (₱)')}
           <button
+            type="button"
             className="btn btn-primary h-12 mt-1"
             disabled={!ready}
             onClick={() => onSubmit({ sales: toNum(f.sales), cash: toNum(f.cash), change: toNum(f.change) })}

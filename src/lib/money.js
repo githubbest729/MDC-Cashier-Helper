@@ -31,14 +31,21 @@ export function round2(n) {
  * Returns { rows: [{denom, count}], centavos }
  */
 export function breakdown(amount) {
+  // 👇 Guard clause added
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { rows: [], centavos: 0 }
+  }
+
   const cents = Math.round(amount * 100)
   let pesos = Math.floor(cents / 100)
   const centavos = cents % 100
   const rows = []
+  
   for (const d of DENOMINATIONS) {
     const count = Math.floor(pesos / d)
     if (count > 0) rows.push({ denom: d, count })
     pesos -= count * d
   }
+  
   return { rows, centavos }
 }

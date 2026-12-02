@@ -15,6 +15,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
     }
     return q
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  
   const questions = useMemo(() => queue.map((m, i) => makeQuestion(m, direction, mode, i)), [queue, direction, mode])
 
   const [i, setI] = useState(0)
@@ -29,7 +30,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
       <div className="card bg-base-100 shadow-sm">
         <div className="card-body items-center text-center">
           <p>No medicines match this filter.</p>
-          <button className="btn btn-ghost" onClick={onExit}>Back</button>
+          <button type="button" className="btn btn-ghost" onClick={onExit}>Back</button>
         </div>
       </div>
     )
@@ -57,7 +58,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
               </ul>
             </div>
           )}
-          <button className="btn btn-primary" onClick={onExit}>Done</button>
+          <button type="button" className="btn btn-primary" onClick={onExit}>Done</button>
         </div>
       </div>
     )
@@ -76,7 +77,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
   }
 
   const next = () => {
-    setI(i + 1)
+    setI((prev) => prev + 1) // 👈 Best practice functional update
     setPicked(null)
     setTyped('')
     setResult(null)
@@ -85,7 +86,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm">
-        <button className="btn btn-ghost btn-xs" onClick={onExit}>← Exit</button>
+        <button type="button" className="btn btn-ghost btn-xs" onClick={onExit}>← Exit</button>
         <span className="opacity-70">Question {i + 1} / {questions.length}</span>
       </div>
       <progress className="progress progress-primary w-full" value={i} max={questions.length} />
@@ -99,7 +100,8 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
 
           {q.mode === 'mc' ? (
             <div className="grid gap-2">
-              {q.options.map((o) => {
+              {/* 👇 Added idx for unique key */}
+              {q.options.map((o, idx) => {
                 const isRight = q.accepted.some((a) => norm(a) === norm(o))
                 const isPicked = picked !== null && norm(picked) === norm(o)
                 let cls = 'btn-outline'
@@ -107,8 +109,9 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
                 else if (answered && isPicked) cls = 'btn-error'
                 return (
                   <button
-                    key={o}
-                    disabled={answered && !isRight && !isPicked}
+                    key={idx} // 👈 Changed from key={o}
+                    type="button" // 👈 Added
+                    disabled={answered} // 👈 Simplified disabled logic
                     onClick={() => submit(o)}
                     className={`btn h-auto min-h-14 py-2 normal-case justify-start text-left whitespace-normal ${cls}`}
                   >
@@ -131,7 +134,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
                 onKeyDown={(e) => e.key === 'Enter' && typed.trim() && submit(typed)}
               />
               {!answered && (
-                <button className="btn btn-primary w-full" disabled={!typed.trim()} onClick={() => submit(typed)}>
+                <button type="button" className="btn btn-primary w-full" disabled={!typed.trim()} onClick={() => submit(typed)}>
                   Check
                 </button>
               )}
@@ -147,7 +150,7 @@ export default function Quiz({ pool, progress, direction, mode, onAnswer, onExit
             </div>
           )}
           {answered && (
-            <button className="btn btn-primary h-12" onClick={next}>
+            <button type="button" className="btn btn-primary h-12" onClick={next}>
               {i + 1 === questions.length ? 'See results' : 'Next'}
             </button>
           )}

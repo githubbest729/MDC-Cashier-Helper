@@ -75,6 +75,7 @@ function MedicineSearch() {
               }}
             />
             <button
+              type="button" // 👈 Added
               onClick={() => setIsScannerOpen(true)}
               className="btn btn-square btn-primary"
               title="Scan Barcode with Camera"
@@ -107,6 +108,7 @@ function MedicineSearch() {
             {results.map((m) => (
               <li key={m.id}>
                 <button
+                  type="button" // 👈 Added
                   onClick={() => select(m)}
                   className="w-full text-left card bg-base-100 shadow-sm active:scale-[0.99] transition"
                 >
@@ -140,7 +142,7 @@ function MedicineDetail({ m, onBack }) {
   return (
     <div className="card bg-base-100 shadow-sm">
       <div className="card-body p-4 gap-3">
-        <button className="btn btn-ghost btn-xs self-start" onClick={onBack}>← Back to results</button>
+        <button type="button" className="btn btn-ghost btn-xs self-start" onClick={onBack}>← Back to results</button> {/* 👈 Added */}
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-xl font-bold">{m.brand}</h3>
           <span className={`badge ${m.rx ? 'badge-error' : 'badge-success'}`}>
