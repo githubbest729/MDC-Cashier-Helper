@@ -1,0 +1,3 @@
+      - run: npm ci
+      - run: touch public/.nojekyll # or just create it manually
+      - run: npm run build

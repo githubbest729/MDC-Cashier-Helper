@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MDC Cashier Helper logo">
+  <!-- Original MDC Cashier Helper mark: green tile, white pharmacy cross, red peso coin. -->
+  <defs>
+    <linearGradient id="mdcGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12a150"/>
+      <stop offset="1" stop-color="#00692f"/>
+    </linearGradient>
+  </defs>
+  <rect id="bg" width="512" height="512" rx="112" fill="url(#mdcGreen)"/>
+  <g id="glyph">
+    <!-- cross -->
+    <rect x="212" y="104" width="88" height="256" rx="28" fill="#ffffff"/>
+    <rect x="128" y="188" width="256" height="88" rx="28" fill="#ffffff"/>
+    <!-- red peso coin -->
+    <circle cx="368" cy="372" r="72" fill="#d71920" stroke="#ffffff" stroke-width="12"/>
+    <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M350 400V342h18a15 15 0 0 1 0 30h-18"/>
+      <path d="M338 357h52M338 371h52"/>
+    </g>
+  </g>
+</svg>
